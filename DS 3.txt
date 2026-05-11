@@ -1,0 +1,216 @@
+# =========================================================
+# Experiment No. 3
+# Descriptive Statistics – Measures of Central Tendency
+# and Variability using Iris Dataset
+# =========================================================
+
+# 1 — Import Required Libraries
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+# 2 — Load the Dataset
+
+df = pd.read_csv(r"C:\Users\HP\Downloads\Iris.csv")
+
+print("First 5 rows of the dataset")
+print(df.head())
+
+
+# 3 — Dataset Overview
+
+print("\nShape of Dataset:")
+print(df.shape)
+
+print("\nColumns:")
+print(df.columns)
+
+print("\nDataset Information:")
+print(df.info())
+
+
+# 4 — Check Missing Values
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+
+# 5 — Basic Statistical Summary
+
+print("\nStatistical Summary:")
+print(df.describe())
+
+
+# 6 — Measures of Central Tendency
+
+# Mean
+print("\nMean:")
+print(df.mean(numeric_only=True))
+
+# Median
+print("\nMedian:")
+print(df.median(numeric_only=True))
+
+# Mode
+print("\nMode:")
+print(df.mode(numeric_only=True))
+
+
+# 7 — Measures of Variability
+
+# Standard Deviation
+print("\nStandard Deviation:")
+print(df.std(numeric_only=True))
+
+# Variance
+print("\nVariance:")
+print(df.var(numeric_only=True))
+
+# Range
+print("\nRange:")
+print(df.max(numeric_only=True) - df.min(numeric_only=True))
+
+
+# 8 — Grouped Summary Statistics by Species
+
+print("\nGrouped Statistics by Species:")
+print(
+    df.groupby("Species")["SepalLengthCm"]
+    .agg(['mean','median','min','max','std'])
+)
+
+
+# 9 — Statistical Details for Each Species
+
+# Iris-setosa
+print("\nIris-setosa Statistics:")
+setosa = df[df["Species"] == "Iris-setosa"]
+print(setosa.describe())
+
+# Iris-versicolor
+print("\nIris-versicolor Statistics:")
+versicolor = df[df["Species"] == "Iris-versicolor"]
+print(versicolor.describe())
+
+# Iris-virginica
+print("\nIris-virginica Statistics:")
+virginica = df[df["Species"] == "Iris-virginica"]
+print(virginica.describe())
+
+
+# 10 — Convert Qualitative Variable into Numerical
+
+df["Species_numeric"] = df["Species"].map({
+    "Iris-setosa": 0,
+    "Iris-versicolor": 1,
+    "Iris-virginica": 2
+})
+
+print("\nDataset after Encoding:")
+print(df.head())
+
+
+# 11 — Create Numeric List for Each Category
+
+species_list = df["Species_numeric"].tolist()
+
+print("\nNumeric List:")
+print(species_list)
+
+
+# =========================================================
+# 12 — Data Visualization
+# =========================================================
+
+# Histogram of Features
+
+plt.figure(figsize=(8,5))
+
+sns.histplot(df['SepalLengthCm'], color='blue', label='Sepal Length')
+sns.histplot(df['SepalWidthCm'], color='orange', label='Sepal Width')
+
+plt.title("Distribution of Sepal Features")
+plt.xlabel("Value")
+plt.ylabel("Frequency")
+
+plt.legend(title="Features")
+
+plt.show()
+
+
+# Boxplot (Outlier Detection)
+
+plt.figure(figsize=(8,5))
+
+sns.boxplot(
+    data=df[['SepalLengthCm',
+             'SepalWidthCm',
+             'PetalLengthCm',
+             'PetalWidthCm']]
+)
+
+plt.title("Boxplot of Iris Features")
+plt.xlabel("Features")
+plt.ylabel("Measurement (cm)")
+
+plt.show()
+
+
+# Scatter Plot
+
+plt.figure(figsize=(8,5))
+
+sns.scatterplot(
+    data=df,
+    x="SepalLengthCm",
+    y="PetalLengthCm",
+    hue="Species",
+    palette="Set2"
+)
+
+plt.title("Sepal Length vs Petal Length by Species")
+
+plt.legend(title="Species")
+
+plt.show()
+
+
+# Pairplot
+
+g = sns.pairplot(
+    df,
+    hue="Species",
+    diag_kind="hist",
+    palette="Set2"
+)
+
+g.fig.suptitle(
+    "Pairwise Relationship of Iris Features",
+    y=1.02
+)
+
+g._legend.set_title("Species")
+
+plt.show()
+
+
+# =========================================================
+# 13 — Correlation Analysis
+# =========================================================
+
+corr = df.corr(numeric_only=True)
+
+plt.figure(figsize=(6,4))
+
+sns.heatmap(
+    corr,
+    annot=True,
+    cmap="coolwarm"
+)
+
+plt.title("Correlation Matrix of Iris Features")
+
+plt.show()
